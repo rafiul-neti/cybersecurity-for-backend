@@ -1,8 +1,15 @@
-import http from "node:http";
+import http, { type RequestOptions } from "node:http";
 
-function makeRequest(requestNumber: number) {
+function makeRequest(requestNumber: number, userId = `anynomous`) {
   return new Promise((resolve, reject) => {
-    const req = http.get(`http://localhost:3000/api/data`, (res) => {
+    const options: RequestOptions = {
+      hostname: "localhost",
+      port: 3000,
+      path: "/api/data",
+      headers: { "x-user-id": userId },
+    };
+
+    const req = http.get(options, (res) => {
       let data = "";
 
       res.on("data", (chunk) => (data += chunk));
@@ -19,7 +26,10 @@ function makeRequest(requestNumber: number) {
         );
 
         // format the output with headers
-        console.log(`Request ${requestNumber}: ${res.statusCode}`);
+
+        console.log(
+          `Request ${requestNumber} (User: ${userId}): ${res.statusCode}`,
+        );
         console.log(
           ` Headers: Limit=${rateLimitLimit}, Remaining=${rateLimitRemaining}, Reset=${rateLimitReset}`,
         );
@@ -49,22 +59,33 @@ function makeRequest(requestNumber: number) {
 }
 
 async function demoRateLimit() {
-  console.log(`Starting rate limit demo...\n`);
+  console.log(`Starting rate limit demo with user based rate limiting...\n`);
+  console.log(`Rate limit: 3 requests per 10 seconds per user\n`);
 
-  // make 15 requests quickly
-  const promises = [];
-  for (let i = 1; i <= 15; i++) {
-    promises.push(makeRequest(i));
-    // small 50ms delay between requests
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+  // Demo 1: Make requests as user1 (should hit rate limit)
+  console.log(`=== Demo 1: Multiple requests as user1 ===`);
+  for (let index = 1; index <= 5; index++) {
+    await makeRequest(index, "user1");
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
 
-  try {
-    // wait for all requests to complete
-    await Promise.all(promises);
-  } catch {
-    console.log(`Demo completed with some errors (expected for rate limiting)`);
+  // Demo 2: Make requests as user1 (should have own limit)
+  console.log(`\n=== Demo 2: Multiple requests as user2 ===`);
+  for (let index = 6; index <= 10; index++) {
+    await makeRequest(index, "user2");
+    await new Promise((resolve) => setTimeout(resolve, 500));
   }
+
+  // Demo 3:Alternate between users to show independent limits
+  console.log(`\n=== Demo 3: Interleaved requests from user1 and user3 ===`);
+  for (let index = 11; index <= 16; index++) {
+    const user_id = index % 2 === 0 ? "user1" : "user3";
+    await makeRequest(index, user_id);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+
+  console.log(`\n Demo completed`);
+  console.log(`notice how each user has their own rate limit bucket`);
 }
 
 demoRateLimit();
