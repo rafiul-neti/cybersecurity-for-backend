@@ -1,12 +1,13 @@
 import http, { type RequestOptions } from "node:http";
+import type { TTiers } from "./types.js";
 
-function makeRequest(requestNumber: number, userId = `anynomous`) {
+function makeRequest(requestNumber: number, tier: TTiers) {
   return new Promise((resolve, reject) => {
     const options: RequestOptions = {
       hostname: "localhost",
       port: 3000,
       path: "/api/data",
-      headers: { "x-user-id": userId },
+      headers: { "x-api-key": tier },
     };
 
     const req = http.get(options, (res) => {
@@ -28,7 +29,7 @@ function makeRequest(requestNumber: number, userId = `anynomous`) {
         // format the output with headers
 
         console.log(
-          `Request ${requestNumber} (User: ${userId}): ${res.statusCode}`,
+          `Request ${requestNumber} (Tier: ${tier}): ${res.statusCode}`,
         );
         console.log(
           ` Headers: Limit=${rateLimitLimit}, Remaining=${rateLimitRemaining}, Reset=${rateLimitReset}`,
@@ -59,33 +60,37 @@ function makeRequest(requestNumber: number, userId = `anynomous`) {
 }
 
 async function demoRateLimit() {
-  console.log(`Starting rate limit demo with user based rate limiting...\n`);
-  console.log(`Rate limit: 3 requests per 10 seconds per user\n`);
+  console.log(`Starting rate limit demo with tier based rate limiting...\n`);
+  console.log(
+    `Rate limit: 3 requests per 10 seconds in 'free' tier,\n5 requests per 10 seconds in 'pro' tier,\n10 requests per 10 seconds in 'enterprise' tier, \n`,
+  );
 
-  // Demo 1: Make requests as user1 (should hit rate limit)
-  console.log(`=== Demo 1: Multiple requests as user1 ===`);
+  // Demo 1: Make requests as free (should hit rate limit)
+  console.log(`=== Demo 1: Multiple requests as 'free' ===`);
   for (let index = 1; index <= 5; index++) {
-    await makeRequest(index, "user1");
+    await makeRequest(index, "free");
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
 
-  // Demo 2: Make requests as user1 (should have own limit)
-  console.log(`\n=== Demo 2: Multiple requests as user2 ===`);
-  for (let index = 6; index <= 10; index++) {
-    await makeRequest(index, "user2");
+  // Demo 2: Make requests as pro (should have own limit)
+  console.log(`\n=== Demo 2: Multiple requests as 'pro' ===`);
+  for (let index = 6; index <= 11; index++) {
+    await makeRequest(index, "pro");
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
 
-  // Demo 3:Alternate between users to show independent limits
-  console.log(`\n=== Demo 3: Interleaved requests from user1 and user3 ===`);
-  for (let index = 11; index <= 16; index++) {
-    const user_id = index % 2 === 0 ? "user1" : "user3";
-    await makeRequest(index, user_id);
+  // Demo 3:Alternate between tiers to show independent limits
+  console.log(
+    `\n=== Demo 3: Interleaved requests from 'free' tier and 'enterprise' tier ===`,
+  );
+  for (let index = 12; index <= 21; index++) {
+    const tiers = index % 2 === 0 ? "free" : "enterprise";
+    await makeRequest(index, tiers);
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 
-  console.log(`\n Demo completed`);
-  console.log(`notice how each user has their own rate limit bucket`);
+  console.log(`\nDemo completed`);
+  console.log(`notice how each tier has their own rate limit bucket`);
 }
 
 demoRateLimit();
