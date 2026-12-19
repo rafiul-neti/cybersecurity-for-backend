@@ -6,7 +6,7 @@ const router = Router();
 
 const throttle = slowDown({
   windowMs: 10 * 1000,
-  delayAfter: 3,
+  delayAfter: 3 /* configuration of delayAfter is 'number|function (can help to throttle based on IP address, userId etc.)'; when it is a function, it accepts the Express req and res objects and then returns a number. SAME GOES WITH the 'delayMs' and 'maxDelayMs' */,
   delayMs: (hits) => {
     console.log(hits);
     // return hits * hits * 1000; // exponential delay
