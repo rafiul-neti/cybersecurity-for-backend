@@ -13,7 +13,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/server.ts",
-    "test:req": "tsx src/test-requests.ts"
+    "test:req": "tsx src/test-requests.ts",
+    "start": "tsx token_bucket_game.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
