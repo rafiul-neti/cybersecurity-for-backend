@@ -19,12 +19,12 @@ function makeRequest(requestNumber: number, testStartTime = Date.now()) {
         // format the output with headers
 
         console.log(`Request ${requestNumber}: ${res.statusCode}`);
-        // console.log(
-        //   ` Headers: Limit=${rateLimitLimit}, Remaining=${rateLimitRemaining}, Reset=${rateLimitReset}`,
-        // );
-        // console.log(
-        //   ` Reset Time (calculated): ${resetDate.toLocaleTimeString()}`,
-        // );
+        console.log(
+          ` Headers: Limit=${rateLimitLimit}, Remaining=${rateLimitRemaining}, Reset=${rateLimitReset}`,
+        );
+        console.log(
+          ` Reset Time (calculated): ${resetDate.toLocaleTimeString()}`,
+        );
         const elapsedSeconds = Math.round((Date.now() - testStartTime) / 1000);
 
         console.log(
@@ -61,29 +61,40 @@ async function demoThrottle() {
   console.log(`Starting throttle demo - burst of 5 requests...\n`);
   console.log(`Sending 5 requests with tiny delays to test rate limiting\n`);
 
-  console.log(`=== Burst 1: 5 rapid requests ===`);
+  console.log(`=== Burst 1: 7 rapid requests ===`);
 
   // Send first burst with very small (50ms) delay between each
-  for (let index = 1; index <= 5; index++) {
+  for (let index = 1; index <= 7; index++) {
     makeRequest(index, testStartTime);
     await new Promise((resolve) => setTimeout(resolve, 50)); // 50ms delay
   }
 
-  //   Wait 15 seconds for first burst to complete
-  await new Promise((resolve) => setTimeout(resolve, 15 * 1000));
+  //   Wait 16 seconds for first burst to complete
+  await new Promise((resolve) => setTimeout(resolve, 16 * 1000));
 
-  console.log(`\n=== Burst 2: 5 rapid requests (window has reset) ===`);
+  console.log(`\n=== Burst 2: 7 rapid requests ===`);
 
   // Send second burst
-  for (let index = 6; index <= 10; index++) {
+  for (let index = 8; index <= 14; index++) {
     makeRequest(index, testStartTime);
     await new Promise((resolve) => setTimeout(resolve, 50)); // 50ms delay
   }
 
-  //   Wait 5 seconds for first burst to complete
-  await new Promise((resolve) => setTimeout(resolve, 5 * 1000));
+  //   Wait 16 seconds for first burst to complete
+  await new Promise((resolve) => setTimeout(resolve, 16 * 1000));
 
-  console.log(`\n Burst test completed!`);
+  console.log(`\n=== Burst 3: 7 rapid requests ===`);
+
+  // Send second burst
+  for (let index = 15; index <= 21; index++) {
+    makeRequest(index, testStartTime);
+    await new Promise((resolve) => setTimeout(resolve, 50)); // 50ms delay
+  }
+
+  //   Wait 20 seconds for first burst to complete
+  await new Promise((resolve) => setTimeout(resolve, 20 * 1000));
+
+  console.log(`\nBurst test completed!`);
 }
 
 demoThrottle();
