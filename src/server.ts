@@ -1,8 +1,9 @@
 import express from "express";
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
+import { ThrottlingRoutes } from "./throttling/throttling_routes.js";
 import { getUserTier } from "./utils.js";
 
-const app = express();
+export const app = express();
 const PORT = 3000;
 
 const limiter = rateLimit({
@@ -25,6 +26,8 @@ app.get("/api/data", limiter, (req, res) => {
     timestamp: new Date().toLocaleTimeString(),
   });
 });
+
+app.use("/api/throttling", ThrottlingRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
