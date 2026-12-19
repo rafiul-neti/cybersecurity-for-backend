@@ -13,7 +13,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/server.ts",
-    "test:req": "tsx src/test-requests.ts",
+    "test:req:rate-limit": "tsx src/test-requests.ts",
+    "test:req:throttling": "tsx src/throttling/throttling_test_requests.ts",
     "start": "tsx token_bucket_game.ts"
   },
   "devDependencies": {
@@ -24,6 +25,7 @@
   },
   "dependencies": {
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.6"
+    "express-rate-limit": "^8.7.6",
+    "express-slow-down": "^3.1.1"
   }
 }

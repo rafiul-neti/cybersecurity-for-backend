@@ -1,4 +1,4 @@
-import type { TTiers } from "./types.ts";
+import type { TTiers } from "../types.js";
 
 export const getUserTier = (apikey: string) => {
   let tier: TTiers;
